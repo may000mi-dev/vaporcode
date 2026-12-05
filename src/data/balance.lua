@@ -135,6 +135,15 @@ Balance.player = {
   exitRadius = 26,
   exitDelay = 0.6,
   nextLevelHealPercent = 0.15,
+  -- Sprites LPC: el origen del asset está en los pies. Se desplaza el dibujo
+  -- hasta el borde inferior del hitbox para que el cuerpo quede centrado.
+  sprite = {
+    scale = 1.0,
+    footOffsetY = 16,
+    bodyCenterFactor = 0.375,
+    hurtDuration = 0.35,
+    shadowOffsetY = 2,
+  },
 }
 Balance.camera = {
   -- Zona central libre entre joystick y botones.

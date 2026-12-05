@@ -6,6 +6,7 @@ local Util = require("src.utils.util")
 local Screen = require("src.utils.screen")
 local State = require("src.estados")
 local Portraits = require("src.utils.portraits")
+local CharacterSprites = require("src.utils.character_sprites")
 local TextCache = require("src.utils.textcache")
 local Themes = require("src.data.themes")
 local Audio = require("src.utils.audio")
@@ -189,8 +190,29 @@ function Personajes.draw()
   love.graphics.rectangle("fill", portrait.x, portrait.y, portrait.w, portrait.h, 10, 10)
   love.graphics.setColor(ctheme.accent[1], ctheme.accent[2], ctheme.accent[3], 0.65)
   love.graphics.rectangle("line", portrait.x, portrait.y, portrait.w, portrait.h, 10, 10)
-  if unlocked and Portraits and Portraits.character then
-    Portraits.character(character, portrait.x + portrait.w * 0.5, portrait.y + 110, 1.3)
+  if unlocked then
+    local sprite = CharacterSprites.get(character.id)
+    local centerX = portrait.x + portrait.w * 0.5
+    local footY = portrait.y + 204
+    local drew = false
+    if sprite then
+      love.graphics.setColor(0, 0, 0, 0.30)
+      love.graphics.ellipse("fill", centerX, footY + 3, 52, 13)
+      local frame = CharacterSprites.loopFrame(sprite, "idle", love.timer.getTime())
+      drew = CharacterSprites.draw(
+        sprite,
+        "idle",
+        "down",
+        frame,
+        centerX,
+        footY,
+        3.0,
+        1
+      )
+    end
+    if not drew and Portraits and Portraits.character then
+      Portraits.character(character, portrait.x + portrait.w * 0.5, portrait.y + 110, 1.3)
+    end
   end
   love.graphics.setFont(Fonts.title)
   love.graphics.setColor(ctheme.accent[1], ctheme.accent[2], ctheme.accent[3])

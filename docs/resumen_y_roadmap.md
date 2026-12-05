@@ -61,6 +61,7 @@ La expansión planteada (30 personajes, evolución de enemigos, nuevos capítulo
 - **Guardado v7.** `save.json` con `save.json.tmp`, normalización al cargar, migraciones v4→v5→v6→v7, checkpoints por personaje, `bestiary`, `items` e `songs[personaje]`. Se guarda al cambiar de piso, pausar, perder foco, ocultarse y salir.
 - **Interfaz.** Menú de 7 accesos (Historia, Infinito, Personajes, Canciones, Ítems, Bestiario, Configuración), tarjeta global de selección de personaje, catálogos con `???`, pestañas y scroll, HUD con metrónomo y contador de enemigos, pausa, game over y salida segura al menú.
 - **Sala de pruebas.** `Dungeons.sandbox` sin oleadas, tiempo ni progreso; invoca enemigos/jefes x1/x5, da ítems, vacía inventario y alterna invulnerabilidad. Sus listas tienen scroll propio y no escriben en el guardado real.
+- **Sprites LPC de prueba.** Amado, Mar y Amileth usan hojas de 64×64 con cuatro direcciones, `idle`, `walk`, `attack` y `hurt`. La escala visual es 1.0; el ataque se acelera para caber en la cadencia real. Si falta una hoja, el jugador conserva el círculo procedural como fallback.
 
 ### 2.3 Arquitectura actual
 
@@ -68,8 +69,8 @@ La expansión planteada (30 personajes, evolución de enemigos, nuevos capítulo
 - `src/estados.lua`: máquina de estados delgada; resuelve `"run"` a `src.run.run` y el resto a `src.estados.*`.
 - `src/run/`: 45 módulos. `run.lua` inyecta 10 sistemas como métodos `Run:*` mediante `sys()`, con validación de colisiones de nombres.
 - `src/data/`: 13 módulos estáticos. `src/run/data.lua` compone la API plana `Data.*`.
-- `src/utils/`: input, cámara, joystick, JSON, audio, fuentes, textcache y pantalla adaptable.
-- `src/tools/`: 34 suites Lua puro con mock de `love` y scripts `test_all.sh` / `build.sh`.
+- `src/utils/`: input, cámara, joystick, JSON, audio, fuentes, textcache, `character_sprites` y pantalla adaptable.
+- `src/tools/`: 35 suites Lua puro con mock de `love` y scripts `test_all.sh` / `build.sh`.
 
 ---
 
@@ -122,9 +123,9 @@ La expansión planteada (30 personajes, evolución de enemigos, nuevos capítulo
 
 ## 4. Calidad, pruebas y build
 
-- `sh src/tools/test_all.sh` ejecuta 34 suites en procesos separados; usa `lua` o `luajit` y permite `LUA_BIN=luajit`.
-- Los tests son de lógica pura: simulan la API de LÖVE en memoria. Cubren datos, LOS, cámara, targeting, autodisparo, personajes, habilidades, botín, inventario, alquimia, tienda, historia, guardado, audio, catálogos, dificultad de Infinito, sala de pruebas, layout y dibujo de pantallas.
-- `sh src/tools/build.sh` hace 4 pasos: `luac -p`, tests, `zip` de `conf.lua`, `main.lua`, `src` y `assets/audio/music` excluyendo `src/tools/`, y `unzip -t`.
+- `sh src/tools/test_all.sh` ejecuta 35 suites en procesos separados; usa `lua` o `luajit` y permite `LUA_BIN=luajit`.
+- Los tests son de lógica pura: simulan la API de LÖVE en memoria. Cubren datos, LOS, cámara, targeting, autodisparo, personajes, sprites LPC, habilidades, botín, inventario, alquimia, tienda, historia, guardado, audio, catálogos, dificultad de Infinito, sala de pruebas, layout y dibujo de pantallas.
+- `sh src/tools/build.sh` hace 4 pasos: `luac -p`, tests, `zip` de `conf.lua`, `main.lua`, `src`, `assets/audio/music` y `assets/characters` excluyendo `src/tools/`, y `unzip -t`.
 - Salida real del último build: `/sdcard/Download/vaporcode.love`.
 - En Android hay que compartir el `.love` con `termux-share`; `file://` no funciona en Android 11+.
 
@@ -179,7 +180,7 @@ La expansión planteada (30 personajes, evolución de enemigos, nuevos capítulo
 
 **Nuevas mazmorras y reglas.** El BPM ya es data-driven y `Dungeons` acepta nuevas entradas. Lo difícil es que cada mazmorra tenga reglas distintas (por ejemplo, sin curación, oleadas invertidas, enemigos hostiles adicionales). La solución limpia es un campo `rules` con modificadores interpretados por sistemas existentes, no un `if dungeonId == ...` dentro de `run.lua`.
 
-**Assets.** Hoy no hay imágenes: retratos, fuentes y UI son procedurales. Eso fue ideal para el teléfono, pero limita la presentación final. La asignación de sprites para personajes, enemigos e ítems debe hacerse en laptop, con atlas y OGG; el teléfono solo debe probar el `.love` resultante. Conviene no subir assets grandes al repositorio hasta tener pipeline de compresión.
+**Assets.** Los retratos, fuentes y UI siguen siendo procedurales; los personajes ya usan sprites LPC de prueba. Esos assets son temporales y se sustituirán por animaciones propias antes de producción. Enemigos e ítems aún necesitan sprites definitivos. La asignación final debe hacerse en laptop, con atlas y OGG; el teléfono solo debe probar el `.love` resultante. Conviene no subir assets grandes al repositorio hasta tener pipeline de compresión.
 
 **Online y LAN.** Es el cambio más complejo y debe ir al final. La semilla compartida solo garantiza el mismo mapa; para que todos vean lo mismo también deben ser deterministas el botín, los críticos, la IA, los compases y el orden de resolución de eventos. Además, "servidor con la última palabra" y "host LAN con la última palabra" son dos modelos de autoridad distintos. La pausa por voto es sencilla una vez que existe sesión y transporte; ahora mismo no hay ni un módulo de red.
 
