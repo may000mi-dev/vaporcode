@@ -214,6 +214,22 @@ Run.dungeon = {
   end,
 }
 
+local function fixedStream(value)
+  return {
+    random = function(_, a, b)
+      if a and b then return a end
+      return value
+    end,
+  }
+end
+
+-- Inyecta streams deterministas: la simulación ya no lee love.math.random.
+Run.rngStreams = {
+  combat = fixedStream(0),
+  pet = fixedStream(0),
+  loot = fixedStream(0),
+}
+
 local powderTarget = fakeEnemy(0, 0)
 local powderOther = fakeEnemy(10, 0)
 Run.enemies = { powderTarget, powderOther }

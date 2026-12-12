@@ -14,6 +14,7 @@ local Chest = require("src.run.chest")
 local Shadow = require("src.run.shadow")
 local Pet = require("src.run.pet")
 local FX = require("src.run.fx")
+local Rng = require("src.utils.rng")
 
 local Spawner = {}
 
@@ -110,6 +111,7 @@ function Spawner.createEnemy(run, kind, x, y, options)
     affixes = affixes,
     attackCooldownMultiplier = Compases.enemyCooldownMultiplier(run),
     immuneToStun = options.immuneToStun,
+    rng = Rng.forRun(run, "enemy"),
   })
   run.enemies[#run.enemies + 1] = enemy
   if not run.sandbox then
@@ -227,7 +229,7 @@ function Spawner.spawnShadow(run, x, y)
 end
 
 function Spawner.spawnChest(run, x, y, source)
-  local lootIndex = love.math.random(1, 997)
+  local lootIndex = run.dungeon.rng:random(1, 997)
   run.chests[#run.chests + 1] = Chest.new(x, y, lootIndex, source)
   FX.ring(x, y, 22, Data.chest.color)
 end

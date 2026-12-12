@@ -3,6 +3,7 @@ local Data = require("src.run.data")
 local Util = require("src.utils.util")
 local Rhythm = require("src.run.rhythm")
 local FX = require("src.run.fx")
+local Rng = require("src.utils.rng")
 
 local Pet = {}
 Pet.__index = Pet
@@ -221,7 +222,7 @@ function Pet:tryStartBurrow(run)
   if Util.dist2(self.x, self.y, wall.x, wall.y) > reach * reach then
     return false
   end
-  if love.math.random() >= (self.def.burrowChance or 0.40) then
+  if Rng.forRun(run, "pet"):random() >= (self.def.burrowChance or 0.40) then
     return false
   end
 

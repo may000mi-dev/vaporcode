@@ -15,8 +15,8 @@ computadora y agregar contenido sin romper lo que ya funciona.
   y mazmorra desbloqueada).
 - Pisos procedurales, jefes cada 3 pisos, ítems pasivos, mascotas, habilidades,
   tienda, alquimia, Bestiario y meta-progresión persistente.
-- Sin assets externos: los gráficos son formas y la música se genera en el
-  dispositivo. Esto mantiene el juego ligero.
+- Gráficos procedurales ligeros y música en MP3 (`assets/audio/music/`) con un
+  bucle procedural de respaldo si falta la pista. Esto mantiene el juego ligero.
 
 ## Ruta de lectura recomendada
 
@@ -46,7 +46,7 @@ flowchart TD
 | `04-datos-y-balance.md` | Cómo se definen personajes, enemigos, ítems y números sin tocar la lógica. |
 | `05-recetas-de-contenido.md` | Pasos concretos para agregar un enemigo, jefe, ítem, habilidad, mazmorra, personaje o pantalla. |
 | `06-ui-controles-y-movil.md` | Resolución virtual, HUD, joystick, botones, input táctil y rendimiento. |
-| `07-guardado-y-progresion.md` | Formato del guardado v5, migraciones, checkpoints y meta-progresión. |
+| `07-guardado-y-progresion.md` | Formato del guardado v7, migraciones, checkpoints y meta-progresión. |
 | `08-tests-y-empaquetado.md` | Cómo correr tests, escribir uno nuevo y generar el `.love`. |
 | `09-flujo-de-trabajo-y-convenciones.md` | Estilo de código, Git, revisión, rendimiento y definición de terminado. |
 | `10-glosario-y-errores-comunes.md` | Términos del proyecto, problemas frecuentes y dónde buscar. |
@@ -75,5 +75,5 @@ Todo cambio debe cumplir esto antes de considerarse terminado:
 
 El proyecto está en una versión jugable (**V9**). Ya existen los tres personajes,
 Historia, Infinito, cinco jefes, Bestiario, tienda, alquimia, sala de pruebas y
-guardado versión 5. La base está estable; lo nuevo debe integrarse sin reescribir
+guardado versión 7. La base está estable; lo nuevo debe integrarse sin reescribir
 los sistemas existentes.

@@ -191,8 +191,9 @@ amado = {
   desc = "Texto corto para la ficha.",
   speedMultiplier = 1,
   attackRate = 2.7,
-  basic = "ranged",              -- ranged | melee | chain
+  basic = "ranged",              -- handler de ataque: ranged | melee | chain
   attackRange = 520,
+  hooks = {},                    -- comportamiento especial por nombre
 }
 ```
 
@@ -200,9 +201,13 @@ Campos específicos:
 
 - `mark`: reglas de la marca de Amado.
 - `meleeRangeMinFactor`, `meleeRangeMaxFactor`, `meleeLevelSpan`: alcance de Mar.
-- `dashRadiusFactor`, `dashInvuln`, `dashSearch`: dash de Mar.
+- `dash = { radiusFactor, invuln, search }`: dash reactivo de Mar.
 - `chain`: configuración de la cadena de Amileth.
 - `shieldPercent`, `shieldRepairDelay`, `shieldRepairRate`: escudo de Amileth.
+- `hooks`: eventos por nombre (`resonanceDisplace`, `onAbilityActivated`,
+  `onShadowSwap`) implementados en `src/run/character_hooks.lua`. Así la lógica
+  de habilidades y slots no compara IDs de personaje. Amado no declara hooks;
+  Mar empuja con la resonancia y hace dash; Amileth atrae con la resonancia.
 
 ## Habilidades
 

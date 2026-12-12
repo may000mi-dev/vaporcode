@@ -104,5 +104,54 @@ assert(Run.paused, "recuperar el foco no debe reanudar solo")
 Save.save = originalSave
 Run.paused = false
 
+-- Dos instancias simultáneas: estado, entidades y RNG no deben compartirse.
+local runA = Run.new(10101, "free", "amado")
+local runB = Run.new(20202, "free", "amado")
+assert(runA ~= runB and runA.enemies ~= runB.enemies, "las instancias no comparten tablas")
+assert(runA.player == nil and runB.player == nil, "cada instancia arranca sin jugador")
+
+runA:begin("cripta", "resonance")
+runB:begin("cripta", "resonance")
+assert(runA.seed == 10101 and runB.seed == 20202, "el piso debe respetar la seed de cada instancia")
+assert(runA.floorSeed ~= runB.floorSeed, "semillas distintas deben generar pisos distintos")
+assert(runA.player ~= runB.player, "cada run tiene su propio jugador")
+
+local beforeA, beforeB = #runA.enemies, #runB.enemies
+local enemyA = runA:createEnemy("automaton", runA.player.x + 48, runA.player.y, { noElite = true })
+local enemyB = runB:createEnemy("sabueso", runB.player.x - 48, runB.player.y, { noElite = true })
+assert(enemyA and enemyB, "las dos runs deben aceptar spawns")
+assert(#runA.enemies == beforeA + 1 and #runB.enemies == beforeB + 1,
+  "cada run conserva sus enemigos")
+assert(enemyA ~= enemyB, "los enemigos no se comparten")
+assert(enemyA.kind == "automaton" and enemyB.kind == "sabueso",
+  "cada run debe conservar el tipo que generó")
+
+local coinsB, hpB, timeB = runB.coinsEarned, runB.hp, runB.timeLeft
+runA:addCoins(25)
+assert(runA.coinsEarned > coinsB and runB.coinsEarned == coinsB,
+  "las monedas de una run no deben filtrarse a la otra")
+
+for _ = 1, 12 do
+  runA:update(1 / 60)
+end
+assert(runB.coinsEarned == coinsB and runB.hp == hpB, "actualizar A no cambia el estado de B")
+assert(runB.timeLeft == timeB, "actualizar A no avanza el reloj de B")
+assert(runA.timeLeft < timeB, "actualizar A sí avanza su propio reloj")
+assert(#runB.enemies == beforeB + 1 and enemyB.kind == "sabueso",
+  "B debe conservar sus enemigos mientras A se actualiza")
+
+local Rng = require("src.utils.rng")
+assert(runA.rngStreams ~= runB.rngStreams, "cada run tiene su propio registro de streams")
+local streamA = Rng.forRun(runA, "loot")
+local streamB = Rng.forRun(runB, "loot")
+assert(streamA ~= streamB, "el stream de loot debe ser distinto por instancia")
+local differ = false
+for _ = 1, 4 do
+  if streamA:random(1, 1000000) ~= streamB:random(1, 1000000) then
+    differ = true
+  end
+end
+assert(differ, "semillas distintas deben producir secuencias distintas")
+
 print("OK aislamiento de estado entre runs y guardado al pausar")
 

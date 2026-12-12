@@ -5,9 +5,23 @@ local Boss = require("src.run.boss")
 local FX = require("src.run.fx")
 local Compases = require("src.run.compases")
 local Antidote = require("src.run.antidote")
+local Rng = require("src.utils.rng")
 
 local Enemy = {}
 Enemy.__index = Enemy
+
+-- Simulación determinista: si el spawner pasa un stream, se usa; si no (tests
+-- que construyen enemigos directo), se cae al generador global.
+local function roll(rng, a, b)
+  if not rng then
+    if b ~= nil then return love.math.random(a, b) end
+    if a ~= nil then return love.math.random(a) end
+    return love.math.random()
+  end
+  if b ~= nil then return rng:random(a, b) end
+  if a ~= nil then return rng:random(a) end
+  return rng:random()
+end
 
 local function angleDistance(a, b)
   local delta = (a - b + math.pi) % (math.pi * 2) - math.pi
@@ -16,6 +30,7 @@ end
 
 function Enemy.new(kind, x, y, hp, damage, xp, options)
   options = options or {}
+  local rng = options.rng
   local def = Data.enemyTypes[kind]
   local self = setmetatable({}, Enemy)
   self.kind = kind
@@ -46,7 +61,7 @@ function Enemy.new(kind, x, y, hp, damage, xp, options)
   self.lastSeenX = nil
   self.lastSeenY = nil
   self.searchTimer = 0
-  self.searchSide = love.math.random() < 0.5 and -1 or 1
+  self.searchSide = roll(rng) < 0.5 and -1 or 1
   self.blockedTimer = 0
   self.trapSide = 1
 
@@ -63,11 +78,11 @@ function Enemy.new(kind, x, y, hp, damage, xp, options)
   self.mirrorShieldTimer = 0
   self.mirrorShieldCooldownTimer = def.reflectionFirstDelay or 0
   self.mirrorShieldAngle = love.math.random() * math.pi * 2
-  self.eliteTimer = love.math.random() * Data.elite.spectralCycle
+  self.eliteTimer = roll(rng) * Data.elite.spectralCycle
   self.intangible = false
   self.shield = self:hasAffix("armored") and Data.elite.armoredShield or 0
   self.chronosTimer = self:hasAffix("chronos")
-    and love.math.random() * Data.elite.chronosInterval
+    and roll(rng) * Data.elite.chronosInterval
     or 0
   self.mirrorTimer = self:hasAffix("mirror")
     and Data.elite.mirrorDuration
@@ -303,7 +318,7 @@ function Enemy:updateSummoner(dt, run, distance, nx, ny)
       end
     end
     if count < (def.summonCap or 4) then
-      local angle = love.math.random() * math.pi * 2
+      local angle = Rng.forRun(run, "enemy"):random() * math.pi * 2
       local minion = Data.enemyTypes[def.summonKind]
       local x, y = run.dungeon:moveCircle(
         self.x,

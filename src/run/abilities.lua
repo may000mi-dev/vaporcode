@@ -7,6 +7,7 @@ local Rhythm = require("src.run.rhythm")
 local FX = require("src.run.fx")
 local Shadow = require("src.run.shadow")
 local Antidote = require("src.run.antidote")
+local CharacterHooks = require("src.run.character_hooks")
 
 local Abilities = {}
 
@@ -80,8 +81,15 @@ local function castResonance(run, def, aim, perfect)
   local multiplier = perfect and Data.rhythm.perfectMultiplier or 1
   local damage = run.stats.damage * def.damageMultiplier * multiplier
   local radius2 = def.radius * def.radius
-  local characterId = run.characterId
-  local amount = def.displacement
+  -- Contexto compartido por todos los enemigos; el hook decide empujar o atraer.
+  local displace = {
+    centerX = centerX,
+    centerY = centerY,
+    amount = def.displacement,
+    radius = def.radius,
+    fallbackX = player.facingX,
+    fallbackY = player.facingY,
+  }
 
   for _, enemy in ipairs(run.enemies) do
     if not enemy.dead then
@@ -91,36 +99,8 @@ local function castResonance(run, def, aim, perfect)
       if d2 <= radius2 then
         enemy:takeDamage(damage, run, "ability")
 
-        if not enemy.dead and (characterId == "mar" or characterId == "amileth") then
-          local distance = math.sqrt(d2)
-          local nx, ny = player.facingX, player.facingY
-          if distance > 0.001 then
-            nx = dx / distance
-            ny = dy / distance
-          end
-
-          if characterId == "mar" then
-            -- Mar empuja fuera del radio, no solo una distancia fija.
-            local outside = def.radius - distance + enemy.radius + 8
-            local push = math.max(amount, outside)
-            enemy.x, enemy.y = run.dungeon:moveCircle(
-              enemy.x,
-              enemy.y,
-              nx * push,
-              ny * push,
-              enemy.radius
-            )
-          else
-            -- Amileth atrae sin pasarse del centro.
-            local pull = math.min(distance, amount)
-            enemy.x, enemy.y = run.dungeon:moveCircle(
-              enemy.x,
-              enemy.y,
-              -nx * pull,
-              -ny * pull,
-              enemy.radius
-            )
-          end
+        if not enemy.dead then
+          CharacterHooks.emit(run, "resonanceDisplace", enemy, displace)
         end
       end
     end
@@ -266,8 +246,7 @@ local function castShadowSwap(run, def, aim)
     run:triggerValvesInRadius(oldX, oldY, def.explosionRadius)
   end
 
-  if run.characterId == "mar" then
-    run:marDash(angle, true)
+  if CharacterHooks.emit(run, "onShadowSwap", angle) then
     return true, { skipPassive = true }
   end
 

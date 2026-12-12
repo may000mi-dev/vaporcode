@@ -1,4 +1,7 @@
 -- characters.lua: personajes jugables, marca de Amado y desbloqueos.
+-- Contrato CharacterDef: los números y el ataque básico son datos; el
+-- comportamiento especial se declara en `hooks` por nombre y se implementa en
+-- src/run/character_hooks.lua. El juego nunca compara IDs de personaje.
 
 local Characters = {}
 
@@ -21,6 +24,7 @@ Characters.characters = {
     attackRate = 2.7,
     basic = "ranged",
     attackRange = 520,
+    hooks = {},
   },
   mar = {
     id = "mar",
@@ -34,9 +38,16 @@ Characters.characters = {
     meleeRangeMinFactor = 8,
     meleeRangeMaxFactor = 14,
     meleeLevelSpan = 9,
-    dashRadiusFactor = 8,
-    dashInvuln = 0.5,
-    dashSearch = 240,
+    dash = {
+      radiusFactor = 8,
+      invuln = 0.5,
+      search = 240,
+    },
+    hooks = {
+      resonanceDisplace = "push_outward",
+      onAbilityActivated = "dash_if_moving",
+      onShadowSwap = "dash_after_swap",
+    },
   },
   amileth = {
     id = "amileth",
@@ -56,6 +67,9 @@ Characters.characters = {
     shieldPercent = 0.10,
     shieldRepairDelay = 5,
     shieldRepairRate = 0.20,
+    hooks = {
+      resonanceDisplace = "pull_inward",
+    },
   },
 }
 

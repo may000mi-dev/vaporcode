@@ -376,8 +376,9 @@ enemigo o ítem sin jugar una run completa.
 
 Archivo: `src/utils/audio.lua`.
 
-- La música es un bucle procedural de 4 s generado con `love.sound`.
-- El BPM cambia el `pitch` de la misma pista.
+- La música usa pistas MP3 por personaje/zona (`src/data/music.lua`); si falta
+  el archivo, cae a un bucle procedural de 4 s generado con `love.sound`.
+- El BPM de la zona ajusta el `pitch` de la pista.
 - Los efectos se registran en un bus para respetar el volumen del usuario.
 - Sin `love.audio` (tests), todo el audio queda inactivo sin romper.
 

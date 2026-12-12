@@ -25,7 +25,9 @@ local Compases = require("src.run.compases")
 local Atricion = require("src.run.atrition")
 local Director = require("src.run.director")
 
-local Run = {
+-- Estado inicial pristino. Nunca se muta: cada run (incluida la singleton
+-- histórica) recibe su propia copia con tablas nuevas.
+local stateDefaults = {
   def = nil,
   depth = 1,
   playerLevel = 1,
@@ -98,6 +100,26 @@ local Run = {
   gameOverInfo = nil,
 }
 
+local function copyState()
+  local out = {}
+  for key, value in pairs(stateDefaults) do
+    if type(value) == "table" then
+      local copy = {}
+      for innerKey, innerValue in pairs(value) do
+        copy[innerKey] = innerValue
+      end
+      out[key] = copy
+    else
+      out[key] = value
+    end
+  end
+  return out
+end
+
+-- La singleton histórica sigue siendo una instancia válida: la máquina de
+-- estados y los tests existentes la usan directamente.
+local Run = copyState()
+
 -- Sistemas con firma (run, ...). El envoltorio sys() trunca require a un
 -- solo valor: Lua 5.4 devuelve (modulo, ruta) y un constructor de tabla
 -- colaría la ruta como elemento extra si el require fuera el último.
@@ -156,6 +178,20 @@ end
 
 function Run.retryFloor(snapshot)
   return Floors.retryFloor(Run, snapshot)
+end
+
+-- Arranca una instancia creada con Run.new usando su seed, modo y personaje.
+-- La singleton histórica usa Run.enter; begin existe para partidas aisladas.
+function Run:begin(dungeonId, abilityId, options)
+  local opts = {}
+  for key, value in pairs(options or {}) do
+    opts[key] = value
+  end
+  opts.seed = opts.seed or Run.seed
+  if opts.mode == nil then
+    opts.mode = Run.mode
+  end
+  return Floors.enter(Run, dungeonId, Run.characterId, abilityId, opts)
 end
 
 -- enterLevel se monta como método: progresión y el propio floors lo
@@ -796,6 +832,73 @@ for _, system in ipairs(systems) do
     end
     Run[name] = method
   end
+end
+
+-- Callbacks que la máquina de estados invoca por punto. En una instancia se
+-- aceptan ambas formas: inst:update(dt) e inst.update(dt).
+local STATIC_METHODS = {
+  enter = true,
+  retryFloor = true,
+  update = true,
+  draw = true,
+  drawDebug = true,
+  keypressed = true,
+  mousepressed = true,
+  mousemoved = true,
+  mousereleased = true,
+  touchpressed = true,
+  touchmoved = true,
+  touchreleased = true,
+  wheelmoved = true,
+  focus = true,
+}
+
+-- Los métodos de este archivo leen la singleton por el upvalue Run. Para una
+-- instancia se apunta ese upvalue a ella mientras dura la llamada y se
+-- restaura después, incluso si el método lanza un error.
+local function callBound(instance, fn, ...)
+  local previous = Run
+  Run = instance
+  local results = table.pack(pcall(fn, ...))
+  Run = previous
+  if not results[1] then
+    error(results[2], 0)
+  end
+  return table.unpack(results, 2, results.n)
+end
+
+local function wrapStatic(instance, fn)
+  return function(first, ...)
+    if first == instance then
+      return callBound(instance, fn, ...)
+    end
+    return callBound(instance, fn, first, ...)
+  end
+end
+
+local function wrapMethod(instance, fn)
+  return function(...)
+    return callBound(instance, fn, ...)
+  end
+end
+
+-- Crea una partida aislada con estado fresco y una copia enlazada de todos
+-- los métodos. La singleton Run sigue disponible para estados.lua y tests.
+function Run.new(seed, mode, characterId)
+  local instance = copyState()
+  instance.seed = seed
+  instance.mode = mode or "free"
+  instance.characterId = characterId or "amado"
+  for name, value in pairs(Run) do
+    if type(value) == "function" and name ~= "new" then
+      if STATIC_METHODS[name] then
+        instance[name] = wrapStatic(instance, value)
+      else
+        instance[name] = wrapMethod(instance, value)
+      end
+    end
+  end
+  return instance
 end
 
 return Run

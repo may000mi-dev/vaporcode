@@ -2,6 +2,7 @@
 -- El sistema queda aislado con run.mode == "free": Historia no cambia.
 local Data = require("src.run.data")
 local FX = require("src.run.fx")
+local Rng = require("src.utils.rng")
 
 local BossMemories = {}
 
@@ -168,7 +169,7 @@ function BossMemories.onPlayerDamaged(enemy, amount, run)
       end
     end
     if #available > 0 then
-      local slot = available[love.math.random(1, #available)]
+      local slot = available[Rng.forRun(run, "boss_memory"):random(1, #available)]
       local key = run:cooldownKeyForSlot(slot)
       run.cooldowns[key] = (run.cooldowns[key] or 0) + cfg.cooldownPenalty
     end

@@ -42,7 +42,7 @@
 | **FPS** | Cuadros por segundo; el objetivo es 60. |
 | **MVP** | Versión mínima jugable. |
 | **V9** | Estado actual del prototipo. |
-| **Guardado v5** | Formato actual de `save.json`. |
+| **Guardado v7** | Formato actual de `save.json` (`items` y `songs` incluidos). |
 
 ## Mapa mental del proyecto
 

@@ -632,6 +632,16 @@ end
 
 local originalRandom = love.math.random
 local function forceRandom(flat, useMax)
+  local stream = {
+    random = function(_, a, b)
+      if a and b then
+        return useMax and b or a
+      end
+      return flat
+    end,
+  }
+  Run.rngStreams = Run.rngStreams or {}
+  Run.rngStreams.boss = stream
   love.math.random = function(a, b)
     if a and b then
       return useMax and b or a
@@ -639,6 +649,8 @@ local function forceRandom(flat, useMax)
     return flat
   end
 end
+Run.rngStreams = Run.rngStreams or {}
+Run.rngStreams.boss = nil
 
 local patriarch = Run:createEnemy("bone_patriarch", Run.spawnX, Run.spawnY, {
   noElite = true,

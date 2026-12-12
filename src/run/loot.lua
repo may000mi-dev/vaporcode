@@ -5,6 +5,7 @@ local Data = require("src.run.data")
 local Save = require("src.run.save")
 local ItemDrop = require("src.run.item_drop")
 local FX = require("src.run.fx")
+local Rng = require("src.utils.rng")
 
 local Loot = {}
 
@@ -34,7 +35,7 @@ function Loot.chooseItem(run, poolName, roll)
   local candidates, total = run:itemCandidates(poolName)
   if #candidates == 0 or total <= 0 then return nil end
 
-  if roll == nil then roll = love.math.random() end
+  if roll == nil then roll = Rng.forRun(run, "loot"):random() end
   local pick = roll * total
   for _, candidate in ipairs(candidates) do
     pick = pick - candidate.weight
@@ -77,15 +78,16 @@ function Loot.maybeDropCharacter(run, chest)
     end
   end
   if #locked == 0 then return false end
-  if love.math.random() > Data.drop.characterChance then return false end
+  local rng = Rng.forRun(run, "loot")
+  if rng:random() > Data.drop.characterChance then return false end
 
-  local characterId = locked[love.math.random(1, #locked)]
+  local characterId = locked[rng:random(1, #locked)]
   return run:dropCharacterItem(characterId, chest.x, chest.y - 6)
 end
 
 function Loot.chestItemAmount(run, def)
   if not def.stackable then return 1 end
-  local roll = love.math.random()
+  local roll = Rng.forRun(run, "loot"):random()
   if roll < Data.drop.chestTripleChance then return 3 end
   if roll < Data.drop.chestDoubleChance then return 2 end
   return 1
@@ -222,7 +224,7 @@ end
 function Loot.maybeDropItem(run, enemy)
   if enemy.def.noDrop then return end
   local chance = enemy.def.boss and Data.drop.bossChance or Data.drop.enemyChance
-  if love.math.random() > chance then return end
+  if Rng.forRun(run, "loot"):random() > chance then return end
 
   local pool = enemy.def.boss and "boss" or "normal"
   local itemId = run:chooseItem(pool)

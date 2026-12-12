@@ -44,7 +44,7 @@ Ejemplos de mensajes:
 - `Añade enemigo sabueso de vapor`
 - `Corrige el daño del Órgano del Tiempo`
 - `Mejora la lectura del pulso fuerte`
-- `Documenta el guardado v5`
+- `Documenta el guardado v7`
 
 No mezcles en un commit:
 

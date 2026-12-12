@@ -417,7 +417,7 @@ protagonista cambian según el personaje elegido.
 
 ## Meta-progresión
 
-Persistente en `save.json` (versión 6, normalizado al cargar). Se escribe al
+Persistente en `save.json` (versión 7, normalizado al cargar). Se escribe al
 cambiar de piso, al terminar la run, al pausar y al perder el foco; usa
 `save.json.tmp` como respaldo para escrituras interrumpidas en Android. También
 guarda `settings.musicVolume`, `settings.effectsVolume` (0..1), un estado del
@@ -529,5 +529,5 @@ conservan. Al salir se guarda el progreso meta y se detiene la música.
 - Módulos de LÖVE innecesarios desactivados (joystick, física, video).
 - Textos de HUD, tienda, mochila y game over pasan por `src/utils/textcache.lua`:
   se formatean solo cuando cambian sus valores, no cada frame.
-- Límite de 12 enemigos activos por piso; proyectiles con vida acotada.
+- Límite de 18 enemigos activos por piso; proyectiles con vida acotada.
 - Datos congelados por módulo (`src/data/`), sin lecturas de archivo en caliente.

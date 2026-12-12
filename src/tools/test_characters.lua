@@ -13,6 +13,22 @@ local Data = require("src.run.data")
 local Enemy = require("src.run.enemy")
 local Player = require("src.run.player")
 local Run = require("src.run.run")
+local CharacterHooks = require("src.run.character_hooks")
+
+-- Todo hook declarado en un CharacterDef debe existir en el registro.
+for _, characterId in ipairs(Data.characterOrder) do
+  local def = Data.characters[characterId]
+  assert(def and def.hooks, "cada personaje debe declarar hooks")
+  for event, hook in pairs(def.hooks) do
+    assert(
+      CharacterHooks.exists(hook),
+      "hook desconocido en " .. characterId .. "." .. event .. ": " .. tostring(hook)
+    )
+  end
+end
+assert(Data.characters.amado.hooks.resonanceDisplace == nil, "Amado no desplaza la onda")
+assert(Data.characters.mar.hooks.resonanceDisplace == "push_outward", "Mar empuja")
+assert(Data.characters.amileth.hooks.resonanceDisplace == "pull_inward", "Amileth atrae")
 
 local fakeRun = { onEnemyKilled = function() end }
 
@@ -50,19 +66,19 @@ Run.dungeon = {
 }
 
 player.moving = false
-assert(not Run:marDash(nil, false), "Mar no debe hacer dash estando quieta")
+assert(not Run:characterDash(nil, false), "Mar no debe hacer dash estando quieta")
 
 player.moving = true
 player.moveX = 1
 player.moveY = 0
 local startX = player.x
-assert(Run:marDash(nil, false), "Mar debe hacer dash al moverse")
+assert(Run:characterDash(nil, false), "Mar debe hacer dash al moverse")
 assert(player.x > startX, "el dash debe avanzar en la dirección de movimiento")
 assert(
-  math.abs(player.x - Data.player.radius * Data.characters.mar.dashRadiusFactor) < 0.001,
+  math.abs(player.x - Data.player.radius * Data.characters.mar.dash.radiusFactor) < 0.001,
   "el dash debe recorrer el doble del valor anterior"
 )
-assert(player.invuln >= Data.characters.mar.dashInvuln, "el dash debe dar invulnerabilidad")
+assert(player.invuln >= Data.characters.mar.dash.invuln, "el dash debe dar invulnerabilidad")
 assert(Data.characters.mar.meleeRangeMaxFactor == 14, "el alcance máximo de Mar debe duplicarse")
 
 local shieldRun = {

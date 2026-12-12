@@ -6,6 +6,7 @@ local Rhythm = require("src.run.rhythm")
 local Abilities = require("src.run.abilities")
 local FX = require("src.run.fx")
 local Compases = require("src.run.compases")
+local CharacterHooks = require("src.run.character_hooks")
 
 local Slots = {}
 
@@ -80,12 +81,15 @@ function Slots.applyPlayerEffect(run, effect, data)
   end
 end
 
-function Slots.marDash(run, angle, allowAtRest)
+function Slots.characterDash(run, angle, allowAtRest)
   local player = run.player
   if not player then return false end
+
+  local character = player.character or Data.characters[run.characterId]
+  local dash = character and character.dash
+  if not dash then return false end
   if not player.moving and not allowAtRest then return false end
 
-  local def = Data.characters.mar
   local dx, dy
   if player.moving then
     dx, dy = player.moveX, player.moveY
@@ -95,29 +99,26 @@ function Slots.marDash(run, angle, allowAtRest)
     dx, dy = player.facingX, player.facingY
   end
 
-  local distance = def.dashRadiusFactor * player.radius
+  local distance = dash.radiusFactor * player.radius
   local targetX = player.x + dx * distance
   local targetY = player.y + dy * distance
   local landingX, landingY = run.dungeon:nearestWalkable(
     targetX,
     targetY,
     player.radius,
-    def.dashSearch
+    dash.search
   )
   if not landingX then return false end
 
   player.x = landingX
   player.y = landingY
-  player.invuln = math.max(player.invuln, def.dashInvuln)
-  FX.ring(player.x, player.y, player.radius + 10, def.color)
+  player.invuln = math.max(player.invuln, dash.invuln)
+  FX.ring(player.x, player.y, player.radius + 10, character.color or dash.color or { 1, 1, 1 })
   return true
 end
 
 function Slots.onAbilityActivated(run, abilityId, aim, meta)
-  if meta and meta.skipPassive then return end
-  if run.characterId == "mar" and run.player.moving then
-    run:marDash(nil, false)
-  end
+  return CharacterHooks.emit(run, "onAbilityActivated", abilityId, aim, meta)
 end
 
 return Slots

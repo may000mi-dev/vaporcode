@@ -67,6 +67,7 @@ function Floors.enter(run, dungeonId, characterId, abilityId, options)
 
   run.seed = options.seed
     or (os.time() + math.floor(love.timer.getTime() * 1000))
+  run.rngStreams = {}
   run.depth = run.mode == "story" and run.storyChapter.startDepth or 1
   run.exitKind = "normal"
   run.playerLevel = 1
@@ -150,6 +151,8 @@ end
 function Floors.enterLevel(run)
   -- La semilla de la partida hace reproducibles todos sus pisos.
   local seed = run.seed + run.depth * 7919
+  run.floorSeed = seed
+  run.rngStreams = {}
   run.dungeon = Dungeon.new({ depth = run.depth }, seed)
   Compases.refresh(run)
 

@@ -100,8 +100,9 @@ local function makeRun(enemies, abilityId, characterId, wallDistance)
     return "turbo"
   end
 
-  function run:onAbilityActivated()
+  function run:onAbilityActivated(_, _, meta)
     self.activated = self.activated + 1
+    self.activatedMeta = meta
   end
 
   function run:onManaFail(ability)
@@ -113,7 +114,7 @@ local function makeRun(enemies, abilityId, characterId, wallDistance)
     self.shadow = { x = x, y = y }
   end
 
-  function run:marDash()
+  function run:characterDash()
     self.dashed = true
   end
 
@@ -152,11 +153,24 @@ local resonanceRun = makeRun({ marEnemy }, "resonance", "mar")
 assert(Abilities.cast(resonanceRun, 1, nil), "la resonancia debe lanzarse")
 assert(resonanceRun.lastMove and resonanceRun.lastMove.x > 0, "Mar debe empujar al enemigo")
 
+local pullEnemy = makeEnemy(60, 0)
+local pullRun = makeRun({ pullEnemy }, "resonance", "amileth")
+assert(Abilities.cast(pullRun, 1, nil), "la resonancia debe lanzarse")
+assert(pullRun.lastMove and pullRun.lastMove.x < 0, "Amileth debe atraer al enemigo")
+
 local shadowEnemy = makeEnemy(100, 0)
 local shadowRun = makeRun({ shadowEnemy }, "shadow_swap")
 assert(Abilities.cast(shadowRun, 1, nil), "la sombra debe lanzarse")
 assert(shadowRun.player.x == 100, "el jugador debe saltar al objetivo")
 assert(shadowRun.shadow and shadowRun.shadow.x == 0, "debe quedar una sombra en el origen")
+assert(not shadowRun.dashed, "Amado no debe hacer dash al cambiar de sombra")
+
+local marShadowEnemy = makeEnemy(100, 0)
+local marShadow = makeRun({ marShadowEnemy }, "shadow_swap", "mar")
+assert(Abilities.cast(marShadow, 1, nil), "la sombra de Mar debe lanzarse")
+assert(marShadow.dashed, "Mar debe hacer dash tras cambiar de sombra")
+assert(marShadow.activatedMeta and marShadow.activatedMeta.skipPassive,
+  "el dash de Mar debe saltar la pasiva de habilidad")
 
 local poorRun = makeRun({ makeEnemy(100, 0) }, "light_arrow")
 poorRun.mana = 1

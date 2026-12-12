@@ -185,7 +185,8 @@ local beforeTime = Run.timeLeft
 Run.update(0.016)
 assert(Run.timeLeft < beforeTime, "el temporizador debe avanzar durante el juego")
 assert(Save.data.coins > beforeCoins, "el cofre debe dar monedas")
-assert(#Run.inventory > 0, "el cofre debe entregar un ítem al inventario")
+assert(#Run.inventory + #Run.storage > 0,
+  "el cofre debe entregar un ítem activo o guardado")
 
 Run.draw()
 

@@ -9,6 +9,7 @@ local Targeting = require("src.run.targeting")
 local Threat = require("src.run.threat")
 local Compases = require("src.run.compases")
 local Antidote = require("src.run.antidote")
+local Rng = require("src.utils.rng")
 
 local Combat = {}
 
@@ -202,7 +203,7 @@ function Combat.onBasicDamage(run, enemy, amount)
   end
 
   local gunpowder = (run.passiveStacks and run.passiveStacks.gunpowder) or 0
-  if gunpowder > 0 and love.math.random() < Data.items.gunpowder.chance then
+  if gunpowder > 0 and Rng.forRun(run, "combat"):random() < Data.items.gunpowder.chance then
     run:triggerGunpowder(enemy, gunpowder)
   end
 

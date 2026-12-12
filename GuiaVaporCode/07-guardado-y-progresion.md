@@ -85,11 +85,11 @@ siguiente autosave (pausa, piso, muerte o salida). Si el proceso muere de golpe
 entre una moneda y un autosave, esa moneda puede perderse. Es un intercambio
 deliberado entre rendimiento y exactitud.
 
-## Estructura del guardado v5
+## Estructura del guardado v7
 
 ```json
 {
-  "version": 5,
+  "version": 7,
   "coins": 120,
   "bestLevel": 7,
   "unlocked": {
@@ -123,6 +123,12 @@ deliberado entre rendimiento y exactitud.
   "bestiary": {
     "automaton": true
   },
+  "items": {
+    "encaje_de_cobre": true
+  },
+  "songs": {
+    "amado": { "amado_menu": true }
+  },
   "settings": {
     "musicVolume": 0.6,
     "effectsVolume": 0.8
@@ -139,7 +145,9 @@ deliberado entre rendimiento y exactitud.
 ```
 
 Los nombres exactos pueden variar si el guardado tiene un checkpoint, pero estos
-campos son la base.
+campos son la base. La versión 7 añadió `items` (ítems vistos) y `songs`
+(canciones escuchadas por personaje); el bloque `story` del ejemplo es legado y
+en v7 vive en `stories`, indexado por personaje.
 
 ## Reglas de normalización
 

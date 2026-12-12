@@ -209,7 +209,11 @@ siphonRun.enemies[1] = siphonBoss
 BossMemories.attach(siphonRun, siphonBoss)
 siphonBoss:onPlayerDamaged(20, siphonRun)
 assert(siphonRun.mana == 42, "Sifón debe drenar 8 de maná")
-assert(siphonRun.cooldowns.a1 == 1, "Sifón debe añadir 1 s a una recarga activa")
+local siphonPenalized = 0
+for _, key in ipairs({ "a1", "a2", "shield", "turbo" }) do
+  if siphonRun.cooldowns[key] == 1 then siphonPenalized = siphonPenalized + 1 end
+end
+assert(siphonPenalized == 1, "Sifón debe añadir 1 s a exactamente una recarga activa")
 siphonBoss:onPlayerDamaged(20, siphonRun)
 assert(siphonRun.mana == 42, "Sifón no debe drenar dos veces en el mismo instante")
 BossMemories.update(siphonBoss, Data.bossMemories.types.siphon.hitCooldown + 0.05, siphonRun)

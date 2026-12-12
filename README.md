@@ -115,6 +115,7 @@ src/
 ├── estados/               -- menú, historia, infinito, personajes, canciones, ítems,
 │                          -- bestiario y configuración
 ├── run/                   -- partida; run.lua orquesta y monta los sistemas
+│                          -- character_hooks.lua implementa los hooks de CharacterDef
 ├── tools/                 -- suites de test y empaquetado
 └── utils/                 -- input, cámara, joystick, JSON, audio, textcache
 docs/                      -- notas de diseño
@@ -122,6 +123,10 @@ docs/                      -- notas de diseño
 
 `src/run/data.lua` es solo el compositor: expone la API plana `Data.*` que usa el
 juego, así que los datos se pueden mover entre archivos sin tocar el resto.
+
+Los personajes declaran sus números y hooks por nombre en `data/characters.lua`;
+la lógica vive en `run/character_hooks.lua`. Agregar un personaje no requiere
+cadenas de `if characterId == ...` en habilidades ni slots.
 
 ## Guardado
 

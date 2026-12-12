@@ -4,6 +4,7 @@ local Compases = require("src.run.compases")
 local BossMemories = require("src.run.boss_memories")
 local Util = require("src.utils.util")
 local FX = require("src.run.fx")
+local Rng = require("src.utils.rng")
 
 local Boss = {}
 
@@ -57,8 +58,9 @@ local function spawnBrokenAutomata(run, origin)
   local def = Data.enemyTypes.broken_automaton
   if not cfg or not def then return end
 
-  local total = love.math.random(cfg.minCount, cfg.maxCount)
-  local start = love.math.random() * math.pi * 2
+  local rng = Rng.forRun(run, "boss")
+  local total = rng:random(cfg.minCount, cfg.maxCount)
+  local start = rng:random() * math.pi * 2
   for i = 1, total do
     local angle = start + (i - 1) * (math.pi * 2 / total)
     local distance = (origin.radius or 0) + def.radius + 10
@@ -82,7 +84,7 @@ local function maybeSpawnBrokenAutomata(enemy, run, origin)
   if not cfg then return end
   local ratio = enemy.maxHp > 0 and enemy.hp / enemy.maxHp or 1
   if ratio >= cfg.hpThreshold then return end
-  if love.math.random() >= cfg.chance then return end
+  if Rng.forRun(run, "boss"):random() >= cfg.chance then return end
   spawnBrokenAutomata(run, origin)
 end
 
@@ -90,7 +92,7 @@ local function summonAround(enemy, run, kind)
   local def = Data.enemyTypes[kind]
   if not def then return end
   if countKind(run, kind) >= (enemy.def.summonCap or 4) then return end
-  local angle = love.math.random() * math.pi * 2
+  local angle = Rng.forRun(run, "boss"):random() * math.pi * 2
   local distance = enemy.radius + def.radius + 12
   local x, y = run.dungeon:moveCircle(
     enemy.x,
@@ -163,7 +165,7 @@ local function updateForge(enemy, dt, run)
     local player = run.player
     for i = 1, enemy.def.zoneCount do
       local angle = (math.pi * 2 / enemy.def.zoneCount) * (i - 1)
-        + love.math.random() * 0.5
+        + Rng.forRun(run, "boss"):random() * 0.5
       local offset = i == 1 and 0 or enemy.def.zoneRadius * 1.15
       local x = player.x + math.cos(angle) * offset
       local y = player.y + math.sin(angle) * offset
@@ -197,7 +199,7 @@ local function findBlinkPoint(enemy, run, target)
   local def = enemy.def
   local minDistance = def.blinkMinDistance or 72
   local maxDistance = def.blinkMaxDistance or 132
-  local start = love.math.random() * math.pi * 2
+  local start = Rng.forRun(run, "boss"):random() * math.pi * 2
 
   for i = 0, 15 do
     local angle = start + i * (math.pi * 2 / 16)
@@ -420,7 +422,7 @@ local function summonRandomAround(enemy, run)
   local pool = organSummonPool(enemy)
   if #pool == 0 then return end
 
-  local start = love.math.random(1, #pool)
+  local start = Rng.forRun(run, "boss"):random(1, #pool)
   for offset = 0, #pool - 1 do
     local kind = pool[((start - 1 + offset) % #pool) + 1]
     if countKind(run, kind) < (enemy.def.summonCap or 2) then
@@ -452,7 +454,7 @@ local function updateOrganZones(enemy, dt, run)
   enemy.zoneTimer = enemy:cooldown(def.zoneInterval)
   for i = 1, def.zoneCount do
     local angle = (math.pi * 2 / def.zoneCount) * (i - 1)
-      + love.math.random() * 0.5
+      + Rng.forRun(run, "boss"):random() * 0.5
     local offset = i == 1 and 0 or def.zoneRadius * 1.15
     run:spawnHazard("zone", tx + math.cos(angle) * offset, ty + math.sin(angle) * offset, {
       radius = def.zoneRadius,
